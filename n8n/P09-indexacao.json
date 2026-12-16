@@ -1,0 +1,253 @@
+[
+  {
+    "updatedAt": "2026-12-15T00:02:41.062Z",
+    "createdAt": "2026-12-14T23:28:28.161Z",
+    "id": "d18QvCdldWOZPKdO",
+    "name": "P09 - Indexação",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -16,
+          16
+        ],
+        "id": "a3243810-8d04-41d3-8a4a-643077e07bdb",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "value": "RmsEOUyBVjXqr2fi",
+            "mode": "list",
+            "cachedResultName": "p09_base_documentos",
+            "cachedResultUrl": "/projects/wJaiIGRi1yqBi4eO/datatables/RmsEOUyBVjXqr2fi"
+          },
+          "returnAll": true
+        },
+        "id": "5f8c7749-749c-45b9-9dc2-9929e19b4117",
+        "name": "Ler documentos",
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          256,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const out = []; \nfor (const item of $input.all()) {\n  const texto = item.json.conteudo.replace(/\\r\\n/g, '\\n'); // pega o texto do documento e padroniza a quebra de linha (Windows \\r\\n vira \\n)\n  const blocos = texto.split(/^---$/m); // corta o texto nas linhas que são só \"---\": [antes do cabeçalho, cabeçalho, resto]\n  const cabecalho = blocos[1]; // o pedaço entre os dois \"---\" é o cabeçalho YAML (id, titulo, status)\n  const corpo = blocos.slice(2).join('---'); // tudo depois do cabeçalho é o corpo; o join recoloca algum \"---\" que existisse no texto\n  const meta = {}; \n  for (const linha of cabecalho.trim().split('\\n')) { // percorre o cabeçalho linha por linha\n    const i = linha.indexOf(':'); // acha a posição do primeiro \":\" (separa campo de valor)\n    if (i > 0) meta[linha.slice(0, i).trim()] = linha.slice(i + 1).trim().replace(/^\"|\"$/g, ''); // guarda campo: valor, tirando espaços e aspas (ex.: meta.status = \"vigente\")\n  }\n  if (meta.status !== 'vigente') continue; // se o status não for \"vigente\", pula o documento inteiro (ARG-2024 sai)\n  const partes = corpo.split(/^## (.+)$/m); // corta o corpo em cada título \"## ...\": [texto antes, título 1, conteúdo 1, título 2, conteúdo 2, ...]\n  for (let k = 1; k < partes.length; k += 2) {  // anda de 2 em 2 a partir do 1: partes[k] é o título e partes[k+1] é o conteúdo da seção\n    out.push({ json: { \n      doc_id: meta.id, \n      titulo: meta.titulo,\n      secao: partes[k].trim(), \n      status: meta.status,\n      texto: `${meta.id} | ${meta.titulo} | ${partes[k].trim()}\\n\\n${partes[k + 1].trim()}` // texto que vai virar embedding: id | título | seção, linha em branco, conteúdo da seção\n    }});\n  }\n}\nreturn out;"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          480,
+          16
+        ],
+        "id": "143e5242-632b-43ca-9cd1-978f4e92627b",
+        "name": "Separar cabeçalho e seções"
+      },
+      {
+        "parameters": {
+          "mode": "insert",
+          "memoryKey": {
+            "__rl": true,
+            "mode": "list",
+            "value": "p09_base"
+          },
+          "clearStore": true
+        },
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+        "typeVersion": 1.4,
+        "position": [
+          704,
+          32
+        ],
+        "id": "7d61e447-1368-4c82-8997-34b9ab503cee",
+        "name": "Gravar na base p09_base"
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          672,
+          256
+        ],
+        "id": "f1e14752-f6eb-4e42-ba9e-62b2da333afa",
+        "name": "Embeddings Google Gemini",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "eVNlmLXrbZBWwQWv",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonMode": "expressionData",
+          "jsonData": "={{ $json.texto }}",
+          "textSplittingMode": "custom",
+          "options": {
+            "metadata": {
+              "metadataValues": [
+                {
+                  "name": "doc_id",
+                  "value": "={{ $json.doc_id }}"
+                },
+                {
+                  "name": "titulo",
+                  "value": "={{ $json.titulo }}"
+                },
+                {
+                  "name": "secao",
+                  "value": "={{ $json.secao }}"
+                },
+                {
+                  "name": "status",
+                  "value": "={{ $json.status }}"
+                }
+              ]
+            }
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+        "typeVersion": 1.1,
+        "position": [
+          832,
+          240
+        ],
+        "id": "e4ae6e6b-e9a6-49bc-a0de-1776c493b7c4",
+        "name": "Default Data Loader"
+      },
+      {
+        "parameters": {
+          "chunkSize": 2000,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+        "typeVersion": 1,
+        "position": [
+          928,
+          448
+        ],
+        "id": "225cf1c2-40e1-43eb-9eb2-7bc36c00df6f",
+        "name": "Recursive Character Text Splitter"
+      }
+    ],
+    "connections": {
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Ler documentos",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ler documentos": {
+        "main": [
+          [
+            {
+              "node": "Separar cabeçalho e seções",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Separar cabeçalho e seções": {
+        "main": [
+          [
+            {
+              "node": "Gravar na base p09_base",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Embeddings Google Gemini": {
+        "ai_embedding": [
+          [
+            {
+              "node": "Gravar na base p09_base",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Default Data Loader": {
+        "ai_document": [
+          [
+            {
+              "node": "Gravar na base p09_base",
+              "type": "ai_document",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Recursive Character Text Splitter": {
+        "ai_textSplitter": [
+          [
+            {
+              "node": "Default Data Loader",
+              "type": "ai_textSplitter",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "64651f13-94ec-4c9f-a2a6-84ab0314ddcf",
+    "activeVersionId": null,
+    "versionCounter": 85,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-14T23:28:28.164Z",
+        "createdAt": "2026-12-14T23:28:28.164Z",
+        "role": "workflow:owner",
+        "workflowId": "d18QvCdldWOZPKdO",
+        "projectId": "wJaiIGRi1yqBi4eO",
+        "project": {
+          "updatedAt": "2026-12-12T17:54:54.291Z",
+          "createdAt": "2026-12-12T17:54:06.585Z",
+          "id": "wJaiIGRi1yqBi4eO",
+          "name": "João Pedro Gaspar da Silva <jpgaspardasilva@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "0d33eafe-60c6-45ae-b43a-ad0c44cb067d"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
