@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-16T00:35:13.266Z",
+    "updatedAt": "2026-12-16T09:13:23.178Z",
     "createdAt": "2026-12-15T00:07:27.389Z",
     "id": "BFe2vHxcD6J1ZlDZ",
     "name": "P09 - Consulta Gemini",
@@ -15,7 +15,7 @@
         "type": "@n8n/n8n-nodes-langchain.chatTrigger",
         "typeVersion": 1.5,
         "position": [
-          -16,
+          64,
           16
         ],
         "id": "05384bb0-e8e7-4595-952a-7caa04aff4f2",
@@ -36,7 +36,7 @@
         "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
         "typeVersion": 1.4,
         "position": [
-          448,
+          368,
           16
         ],
         "id": "d86b2416-10b6-49f4-b530-4a1e2d39242f",
@@ -47,8 +47,8 @@
         "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
         "typeVersion": 1,
         "position": [
-          544,
-          224
+          352,
+          192
         ],
         "id": "e1252b89-508e-461c-a2ff-0073ec6ec0c8",
         "name": "Embeddings Google Gemini",
@@ -61,12 +61,12 @@
       },
       {
         "parameters": {
-          "jsCode": "const SCORE_MINIMO = 0.5; // abaixo disso o trecho é descartado;\nconst objecao = $('When chat message received').first().json.chatInput; // pega a objeção digitada no chat\nconst trechos = $input.all()                                         \n  .map(i => i.json) // fica só com o conteúdo de cada item\n  .filter(t => t.document.metadata.status === 'vigente' // segunda trava: só entra trecho vigente\n            && t.score >= SCORE_MINIMO) // e só se o score passar do mínimo\n  .map(t => ({ // monta um trecho enxuto para o modelo e para a conferência\n    id: t.document.metadata.doc_id,\n    secao: t.document.metadata.secao,\n    score: Number(t.score.toFixed(3)),\n    texto: t.document.pageContent                                    \n  }));\nconst contexto = trechos                                             \n  .map(t => `[${t.id} | ${t.secao}]\\n${t.texto}`)\n  .join('\\n\\n---\\n\\n');\nreturn [{ json: { objecao, trechos, contexto, encontrou: trechos.length > 0 } }]; "
+          "jsCode": "const SCORE_MINIMO = 0.5; // abaixo disso o trecho é descartado;\nconst objecao = $('Preparar busca').first().json.chatInput; // pega a objeção digitada no chat\nconst trechos = $input.all()                                         \n  .map(i => i.json) // fica só com o conteúdo de cada item\n  .filter(t => t.document.metadata.status === 'vigente' // segunda trava: só entra trecho vigente\n            && t.score >= SCORE_MINIMO) // e só se o score passar do mínimo\n  .map(t => ({ // monta um trecho enxuto para o modelo e para a conferência\n    id: t.document.metadata.doc_id,\n    secao: t.document.metadata.secao,\n    score: Number(t.score.toFixed(3)),\n    texto: t.document.pageContent                                    \n  }));\nconst contexto = trechos                                             \n  .map(t => `[${t.id} | ${t.secao}]\\n${t.texto}`)\n  .join('\\n\\n---\\n\\n');\nreturn [{ json: { objecao, trechos, contexto, encontrou: trechos.length > 0 } }]; "
         },
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          800,
+          656,
           16
         ],
         "id": "8defb1a3-cf6b-4dd9-833f-b1997b9b24f5",
@@ -100,7 +100,7 @@
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.4,
         "position": [
-          1024,
+          816,
           16
         ],
         "id": "1aa9bb2a-ea37-4c2f-a36a-a5fd7b9ad676",
@@ -115,6 +115,12 @@
                 "name": "output",
                 "value": "Não encontrei na base. Consulte a equipe responsável.",
                 "type": "string"
+              },
+              {
+                "id": "75f59a91-6b27-4f16-b4b0-83a1e5df2500",
+                "name": "caminho",
+                "value": "nao_encontrei_busca",
+                "type": "string"
               }
             ]
           },
@@ -123,8 +129,8 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.5,
         "position": [
-          1152,
-          288
+          1088,
+          256
         ],
         "id": "61c65d65-a0f2-46fe-a4a9-d0a899d777c2",
         "name": "Não encontrei"
@@ -139,7 +145,7 @@
         "type": "@n8n/n8n-nodes-langchain.chainLlm",
         "typeVersion": 1.9,
         "position": [
-          1248,
+          1008,
           -80
         ],
         "id": "b6836656-3a00-4c66-ac09-89d23e6dc459",
@@ -156,8 +162,8 @@
         "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
         "typeVersion": 1.2,
         "position": [
-          1248,
-          128
+          1056,
+          112
         ],
         "id": "a2695245-5222-4ae5-ac3a-4dec55f82b3f",
         "name": "Google Gemini Chat Model",
@@ -176,8 +182,8 @@
         "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
         "typeVersion": 1.3,
         "position": [
-          1456,
-          128
+          1184,
+          112
         ],
         "id": "9f6aa8f7-4124-447d-8635-c42cdb607cf3",
         "name": "Structured Output Parser"
@@ -189,8 +195,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          1648,
-          -144
+          1312,
+          -112
         ],
         "id": "9e8b1c53-3c9f-4581-9390-3f6b5493a332",
         "name": "Conferir resposta"
@@ -223,6 +229,12 @@
                 "name": "encontrou_na_base",
                 "value": false,
                 "type": "boolean"
+              },
+              {
+                "id": "242cd990-c058-445a-bccc-ebdd01ef0176",
+                "name": "caminho",
+                "value": "erro",
+                "type": "string"
               }
             ]
           },
@@ -231,11 +243,180 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.5,
         "position": [
-          1600,
-          0
+          1312,
+          64
         ],
         "id": "21a43e3f-cae0-4ce4-b57a-f0c16bbf24cc",
         "name": "Erro na geração"
+      },
+      {
+        "parameters": {
+          "jsCode": "const r = $json;\nconst objecao = $('Preparar busca').first().json.chatInput;\nconst temas = $('Preparar busca').first().json.temas || [];\nconst trechos = $('Montar contexto').first().json.trechos || [];\n\n// de onde veio: os dois Sets trazem \"caminho\"; o Conferir resposta não\nlet caminho = r.caminho;\nif (!caminho) {\n  if ((r.argumentos || []).length) caminho = 'respondeu';\n  else if ((r.problemas || []).length) caminho = 'barrado_pela_checagem';\n  else caminho = 'nao_encontrei_modelo';\n}\n\nconst texto = p => (typeof p === 'string' ? p : JSON.stringify(p));\n\nreturn [{ json: {\n  output: r.output,                                  \n  data_hora: new Date().toISOString(),\n  objecao,\n  caminho,\n  temas: temas.join(', '),\n  maior_score: trechos[0]?.score ?? null,\n  fontes_citadas: [...new Set((r.argumentos || []).map(a => `${a.fonte.id} · ${a.fonte.secao}`))].join(' | '),\n  problemas: (r.problemas || []).map(texto).join(' | '),\n} }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1552,
+          64
+        ],
+        "id": "2ef02e67-9b49-4627-9a32-f87d72e83837",
+        "name": "Montar Registro"
+      },
+      {
+        "parameters": {
+          "dataTableId": {
+            "__rl": true,
+            "value": "Xyl7fPWIpKbRNS5H",
+            "mode": "list",
+            "cachedResultName": "p09_log_consultas",
+            "cachedResultUrl": "/projects/wJaiIGRi1yqBi4eO/datatables/Xyl7fPWIpKbRNS5H"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "data_hora": "={{ $json.data_hora }}",
+              "objecao": "={{ $json.objecao }}",
+              "caminho": "={{ $json.caminho }}",
+              "temas": "={{ $json.temas }}",
+              "maior_score": "={{ $json.maior_score }}",
+              "fontes_citadas": "={{ $json.fontes_citadas }}",
+              "problemas": "={{ $json.problemas }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "data_hora",
+                "displayName": "data_hora",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "objecao",
+                "displayName": "objecao",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "caminho",
+                "displayName": "caminho",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "temas",
+                "displayName": "temas",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "maior_score",
+                "displayName": "maior_score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "fontes_citadas",
+                "displayName": "fontes_citadas",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "problemas",
+                "displayName": "problemas",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "readOnly": false,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1712,
+          64
+        ],
+        "id": "57865e36-16ff-4f26-9695-b6b502cbcf9b",
+        "name": "Gravar log",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "380df6c1-f2f3-4344-9f78-f8b5413b62ff",
+                "name": "output",
+                "value": "={{ $('Montar Registro').item.json.output }}",
+                "type": "string"
+              },
+              {
+                "id": "321179d5-c420-4915-ae41-4ee5b9345bfd",
+                "name": "registro",
+                "value": "={{ $('Montar Registro').item.json }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          1872,
+          64
+        ],
+        "id": "ec705f5c-0f68-4610-9350-b7e8f4060ef1",
+        "name": "Responder"
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "chatInput"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          64,
+          176
+        ],
+        "id": "3f3379cc-0c73-4935-89f4-301e3d473691",
+        "name": "When Executed by Another Workflow"
       }
     ],
     "connections": {
@@ -351,6 +532,72 @@
             }
           ]
         ]
+      },
+      "Conferir resposta": {
+        "main": [
+          [
+            {
+              "node": "Montar Registro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Erro na geração": {
+        "main": [
+          [
+            {
+              "node": "Montar Registro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Não encontrei": {
+        "main": [
+          [
+            {
+              "node": "Montar Registro",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Montar Registro": {
+        "main": [
+          [
+            {
+              "node": "Gravar log",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gravar log": {
+        "main": [
+          [
+            {
+              "node": "Responder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When Executed by Another Workflow": {
+        "main": [
+          [
+            {
+              "node": "Preparar busca",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "settings": {
@@ -363,9 +610,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "db1b2558-8da6-469b-b4ab-a8b9671f8fdb",
+    "versionId": "611f3017-0f6b-4e3b-851c-55fe1896a039",
     "activeVersionId": null,
-    "versionCounter": 100,
+    "versionCounter": 166,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],
