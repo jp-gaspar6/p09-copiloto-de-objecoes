@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-16T09:13:23.178Z",
+    "updatedAt": "2026-12-17T01:28:16.277Z",
     "createdAt": "2026-12-15T00:07:27.389Z",
     "id": "BFe2vHxcD6J1ZlDZ",
     "name": "P09 - Consulta Gemini",
@@ -61,7 +61,7 @@
       },
       {
         "parameters": {
-          "jsCode": "const SCORE_MINIMO = 0.5; // abaixo disso o trecho é descartado;\nconst objecao = $('Preparar busca').first().json.chatInput; // pega a objeção digitada no chat\nconst trechos = $input.all()                                         \n  .map(i => i.json) // fica só com o conteúdo de cada item\n  .filter(t => t.document.metadata.status === 'vigente' // segunda trava: só entra trecho vigente\n            && t.score >= SCORE_MINIMO) // e só se o score passar do mínimo\n  .map(t => ({ // monta um trecho enxuto para o modelo e para a conferência\n    id: t.document.metadata.doc_id,\n    secao: t.document.metadata.secao,\n    score: Number(t.score.toFixed(3)),\n    texto: t.document.pageContent                                    \n  }));\nconst contexto = trechos                                             \n  .map(t => `[${t.id} | ${t.secao}]\\n${t.texto}`)\n  .join('\\n\\n---\\n\\n');\nreturn [{ json: { objecao, trechos, contexto, encontrou: trechos.length > 0 } }]; "
+          "jsCode": "const SCORE_MINIMO = 0.6; // a base só responde se o MELHOR trecho passar disso\nconst objecao = $('Preparar busca').first().json.chatInput; // pega a objeção digitada no chat\nconst vigentes = $input.all()\n  .map(i => i.json) // fica só com o conteúdo de cada item\n  .filter(t => t.document.metadata.status === 'vigente') // segunda trava: só entra trecho vigente\n  .map(t => ({ // monta um trecho enxuto para o modelo e para a conferência\n    id: t.document.metadata.doc_id,\n    secao: t.document.metadata.secao,\n    score: Number(t.score.toFixed(3)),\n    texto: t.document.pageContent\n  }));\nconst melhor = vigentes.length ? Math.max(...vigentes.map(t => t.score)) : 0; // score do trecho mais parecido\nconst encontrou = melhor >= SCORE_MINIMO; // a trava decide se a base responde, não corta trecho por trecho\nconst trechos = encontrou ? vigentes : []; // passou: o Gemini recebe todos os trechos vigentes\nconst contexto = trechos\n  .map(t => `[${t.id} | ${t.secao}]\\n${t.texto}`)\n  .join('\\n\\n---\\n\\n');\nreturn [{ json: { objecao, trechos, contexto, encontrou } }];"
         },
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
@@ -610,9 +610,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "611f3017-0f6b-4e3b-851c-55fe1896a039",
+    "versionId": "e0ac08d7-b4b7-4e56-bab3-8f654e226773",
     "activeVersionId": null,
-    "versionCounter": 166,
+    "versionCounter": 168,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],
