@@ -114,7 +114,8 @@ Copiloto em n8n para o atendente da New Tech Intercâmbio, empresa fictícia do 
 
 1. Na página do repositório, clique no botão verde **Code**.
 2. Abra a aba **Codespaces** e clique em **Create codespace on main**.
-3. Espere o VS Code abrir no navegador. O terminal aparece na parte de baixo da tela.
+3. Espere o VS Code abrir no navegador. Se aparecer a pergunta "Você confia nos autores dos arquivos nesta pasta?", clique em **Confiar na pasta e continuar**.
+4. O terminal aparece na parte de baixo da tela.
 
 ### Parte 3 · Instalar e iniciar o n8n
 
@@ -170,6 +171,8 @@ Cada arquivo deve mostrar uma mensagem de sucesso. 3. Volte para a aba do n8n e 
 | P09 - Consulta Gemini    | Embeddings Google Gemini e Google Gemini Chat Model |
 | P09 - Avaliação da busca | Embeddings Google Gemini                            |
 
+Os workflows importados apontam para uma credencial que não existe no n8n novo. Até a credencial ser selecionada nesses nós, as execuções mostram "Output data redacted… credential you don't have access to".
+
 ### Parte 6 · Carregar a base e criar a tabela de log
 
 1. Abra **P09 · Carregar dados** e clique em **Execute workflow** (botão na parte de baixo do canvas).
@@ -223,6 +226,7 @@ Ao terminar, pare o codespace para não consumir a cota gratuita: **github.com/c
 | Sintoma                                                           | Causa                                                                    | O que fazer                                                                                                         |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | O chat responde "No item to return was found"                     | A base vetorial está vazia (o n8n reiniciou)                             | Rodar **P09 - Indexação**                                                                                           |
+| A execução mostra "Output data redacted… credential you don't have access to" | A credencial do Gemini ainda não foi selecionada nos nós importados | Fazer o passo 4 da Parte 5 e salvar o workflow |
 | O chat responde "Não consegui gerar uma resposta válida"          | Erro do Gemini, normalmente cota (20 chamadas por dia no plano gratuito) | Abrir a execução em **Executions** e ver a mensagem; esperar a cota renovar ou usar outra chave                     |
 | A Rodada automática para no primeiro caso                         | Base vazia                                                               | Rodar **P09 - Indexação** e repetir                                                                                 |
 | "Lost connection to the server" ou "Origin header does not match" | Variáveis da Parte 3 ausentes                                            | No terminal: `echo $WEBHOOK_URL` deve mostrar o endereço; se estiver vazio, refazer a Parte 3 e rodar `n8n` de novo |
